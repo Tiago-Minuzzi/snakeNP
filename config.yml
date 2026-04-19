@@ -1,0 +1,7 @@
+fastq: "/home/tiago/zetc/coding_lab/minion_sample_na12878_200rds.fastq.gz"
+
+output_directory: "snakeNP_OUT"
+
+reference: "/home/tiago/zetc/coding_lab/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
+
+threads: 8
