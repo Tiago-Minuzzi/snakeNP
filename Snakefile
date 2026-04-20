@@ -60,24 +60,27 @@ rule mapping:
 
 rule bam_indexing:
     input:
-       f"{OUTDIR}/{{sample}}.bam"
+       bam = f"{OUTDIR}/{{sample}}.bam"
     output:
-       f"{OUTDIR}/{{sample}}.bam.bai"
+       bai = f"{OUTDIR}/{{sample}}.bam.bai"
     log:
         "logs/{sample}.indexing.log"
     shell:
         """
-        samtools index -@ {THREADS} {input}
+        samtools index -@ {THREADS} {input.bam}
         """
 
 rule mosdepth:
     input:
-        f"{OUTDIR}/{{sample}}.bam"
+        bam_file = f"{OUTDIR}/{{sample}}.bam",
+        bai_file = f"{OUTDIR}/{{sample}}.bam.bai"
     output:
         f"{OUTDIR}/{{sample}}.mosdepth.summary.txt"
     log:
         "logs/{sample}.mosdepth.log"
+    threads:
+        THREADS
     shell:
         """
-        mosdepth -t {THREADS} {OUTDIR}/{wildcards.sample} {input}
+            mosdepth -t {threads} {OUTDIR}/{wildcards.sample} {input.bam_file}
         """
