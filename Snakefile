@@ -1,13 +1,33 @@
+from pathlib import Path
+
 configfile: "config.yml"
 
-FASTQ = config["fastq"]
-OUTDIR = config["output_directory"]
+FASTQS = config["fastq_dir"]
+SAMPLES_FILE = config["samples_file"]
+OUTDIR = config["output_dir"]
 REFERENCE = config["reference"]
-THREADS = config.get("threads", {})
+THREADS = config.get("threads", 8)
+
+FASTQ_EXTS = [".fastq.gz", ".fq.gz", ".fastq", ".fq"]
+
+
+def resolve_fastq(wildcards):
+    sample = wildcards.sample
+
+    for ext in FASTQ_EXTS:
+        path = Path(FASTQS) / f"{sample}{ext}"
+        if path.exists():
+            return str(path)
+
+    raise FileNotFoundError(f"No FASTQ file found for sample '{sample}' in {FASTQS}")
+
+
+with open(SAMPLES_FILE) as f:
+    SAMPLES=[ line.strip() for line in f if line.strip() ]
 
 rule all:
     input:
-        "LR_out.bam.bai"
+        expand("{sample}.bai", sample=SAMPLES)
 
 rule faidx:
     input:
@@ -24,19 +44,19 @@ rule mapping:
     input:
         REFERENCE + ".fai",
         REFERENCE + ".gzi",
-        FASTQ
+        FQ = resolve_fastq
     output:
-        B1 = "LR_out.bam"
+        B1 = "{sample}.bam"
     shell:
         """
-        minimap2 -t {THREADS} -ax map-ont {REFERENCE} {FASTQ} | samtools sort - -@ {THREADS} -o {output.B1}
+        minimap2 -t {THREADS} -ax map-ont {REFERENCE} {input.FQ} | samtools sort - -@ {THREADS} -o {output.B1}
         """
 
 rule bam_indexing:
     input:
-       "LR_out.bam"
+       "{sample}.bam"
     output:
-       "LR_out.bam.bai"
+       "{sample}.bai"
     shell:
         """
         samtools index -@ {THREADS} {input}
