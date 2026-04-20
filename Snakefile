@@ -27,7 +27,7 @@ with open(SAMPLES_FILE) as f:
 
 rule all:
     input:
-        expand(f"{OUTDIR}/{{sample}}.bam.bai", sample=SAMPLES)
+        expand(f"{OUTDIR}/{{sample}}.mosdepth.summary.txt", sample=SAMPLES)
 
 rule faidx:
     input:
@@ -60,12 +60,24 @@ rule mapping:
 
 rule bam_indexing:
     input:
-       "{sample}.bam"
+       f"{OUTDIR}/{{sample}}.bam"
     output:
-       "{sample}.bam.bai"
+       f"{OUTDIR}/{{sample}}.bam.bai"
     log:
         "logs/{sample}.indexing.log"
     shell:
         """
         samtools index -@ {THREADS} {input}
+        """
+
+rule mosdepth:
+    input:
+        f"{OUTDIR}/{{sample}}.bam"
+    output:
+        f"{OUTDIR}/{{sample}}.mosdepth.summary.txt"
+    log:
+        "logs/{sample}.mosdepth.log"
+    shell:
+        """
+        mosdepth -t {THREADS} {OUTDIR}/{wildcards.sample} {input}
         """
