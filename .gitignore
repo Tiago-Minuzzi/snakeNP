@@ -1,3 +1,5 @@
 .snakemake/
+logs/
+benchmarks/
 *.bam
 *.bai

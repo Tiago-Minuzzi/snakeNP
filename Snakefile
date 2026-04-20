@@ -27,7 +27,7 @@ with open(SAMPLES_FILE) as f:
 
 rule all:
     input:
-        expand("{sample}.bai", sample=SAMPLES)
+        expand(f"{OUTDIR}/{{sample}}.bam.bai", sample=SAMPLES)
 
 rule faidx:
     input:
@@ -35,6 +35,8 @@ rule faidx:
     output:
         REFERENCE + ".fai",
         REFERENCE + ".gzi"
+    log:
+        "logs/faidx.log"
     shell:
         """
         samtools faidx -@ {THREADS} {input}
@@ -46,7 +48,11 @@ rule mapping:
         REFERENCE + ".gzi",
         FQ = resolve_fastq
     output:
-        B1 = "{sample}.bam"
+        B1 = f"{OUTDIR}/{{sample}}.bam"
+    log:
+        "logs/{sample}.mapping.log"
+    benchmark:
+        "benchmarks/mapping/{sample}.tsv"
     shell:
         """
         minimap2 -t {THREADS} -ax map-ont {REFERENCE} {input.FQ} | samtools sort - -@ {THREADS} -o {output.B1}
@@ -56,7 +62,9 @@ rule bam_indexing:
     input:
        "{sample}.bam"
     output:
-       "{sample}.bai"
+       "{sample}.bam.bai"
+    log:
+        "logs/{sample}.indexing.log"
     shell:
         """
         samtools index -@ {THREADS} {input}
