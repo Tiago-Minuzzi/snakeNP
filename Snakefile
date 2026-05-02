@@ -105,16 +105,17 @@ rule sniffles:
 
 rule clair3:
     input:
-        bam_file = f"{Path(OUTDIR).resolve()}/{{sample}}.bam",
-        bai_file = f"{Path(OUTDIR).resolve()}/{{sample}}.bam.bai",
-        ref = REFERENCE
+        bam_file = f"{OUTDIR}/{{sample}}.bam",
+        bai_file = f"{OUTDIR}/{{sample}}.bam.bai",
+        ref = REFERENCE,
+        ref_fai = REFERENCE + ".fai"
     output:
         vcf = f"{OUTDIR}/{{sample}}_clair3_output/merge_output.vcf.gz"
     params:
         model = CLAIR3_MODEL,
         outdir = f"{Path(OUTDIR).resolve()}/{{sample}}_clair3_output",
         inpdir = f"{Path(OUTDIR).resolve()}",
-        ref_dir = f"{Path(REFERENCE).resolve().parent}"
+        ref_dir = f"{Path(REFERENCE).parent}"
 
     threads:
         THREADS
@@ -122,14 +123,19 @@ rule clair3:
     #     "docker://hkubal/clair3:latest"
     shell:
         r"""
+        BAM=$(realpath {input.bam_file})
+        BAI=$(realpath {input.bai_file})
+        REF=$(realpath {input.ref})
+        OUTDIR=$(realpath {OUTDIR})
+
         docker run --rm \
         -u $(id -u):$(id -g) \
         -v {params.inpdir}:{params.inpdir} \
         -v {params.ref_dir}:{params.ref_dir} \
         hkubal/clair3:latest \
         run_clair3.sh \
-          --bam_fn="{input.bam_file}" \
-          --ref_fn="{input.ref}" \
+          --bam_fn="$BAM" \
+          --ref_fn="$REF" \
           --threads="{threads}" \
           --platform=ont \
           --model_path="{params.model}" \

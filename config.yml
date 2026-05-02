@@ -1,6 +1,6 @@
 samples_file: "samples.txt"
 
-fastq_dir: "/home/tiago/zetc/coding_lab/"
+fastq_dir: "testing_data/"
 
 output_dir: "snakeNP_OUT"
 
