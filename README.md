@@ -8,6 +8,6 @@ The pipeline uses minimap2 for read mapping, clair3 and sniffles for variant cal
 
 ## Usage
 
-On the pipeline directory, run:
+Edit the `config.yml` and add the FASTQ file samples prefix in the file `samples.txt`. Then, on the pipeline directory, run:
 
   `snakemake --cores all`
