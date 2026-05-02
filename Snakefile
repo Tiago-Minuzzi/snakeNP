@@ -8,6 +8,8 @@ OUTDIR = config["output_dir"]
 REFERENCE = config["reference"]
 THREADS = config.get("threads", 8)
 
+CLAIR3_MODEL = "/opt/models/r1041_e82_400bps_sup_v500"
+
 FASTQ_EXTS = [".fastq.gz", ".fq.gz", ".fastq", ".fq"]
 
 
@@ -27,7 +29,7 @@ with open(SAMPLES_FILE) as f:
 
 rule all:
     input:
-        expand(f"{OUTDIR}/{{sample}}.sniffles_sv.vcf", sample=SAMPLES)
+        expand(f"{OUTDIR}/{{sample}}_clair3_output/merge_output.vcf.gz", sample=SAMPLES)
 
 rule faidx:
     input:
@@ -99,4 +101,37 @@ rule sniffles:
           --input {input.bam_file} \
           --vcf {output} \
           --threads {threads}
+        """
+
+rule clair3:
+    input:
+        bam_file = f"{Path(OUTDIR).resolve()}/{{sample}}.bam",
+        bai_file = f"{Path(OUTDIR).resolve()}/{{sample}}.bam.bai",
+        ref = REFERENCE
+    output:
+        vcf = f"{OUTDIR}/{{sample}}_clair3_output/merge_output.vcf.gz"
+    params:
+        model = CLAIR3_MODEL,
+        outdir = f"{Path(OUTDIR).resolve()}/{{sample}}_clair3_output",
+        inpdir = f"{Path(OUTDIR).resolve()}",
+        ref_dir = f"{Path(REFERENCE).resolve().parent}"
+
+    threads:
+        THREADS
+    # container:
+    #     "docker://hkubal/clair3:latest"
+    shell:
+        r"""
+        docker run --rm \
+        -u $(id -u):$(id -g) \
+        -v {params.inpdir}:{params.inpdir} \
+        -v {params.ref_dir}:{params.ref_dir} \
+        hkubal/clair3:latest \
+        run_clair3.sh \
+          --bam_fn="{input.bam_file}" \
+          --ref_fn="{input.ref}" \
+          --threads="{threads}" \
+          --platform=ont \
+          --model_path="{params.model}" \
+          --output="{params.outdir}"
         """
