@@ -11,3 +11,39 @@ The pipeline uses minimap2 for read mapping, clair3 and sniffles for variant cal
 Edit the `config.yml` and add the FASTQ file samples prefix in the file `samples.txt`. Then, on the pipeline directory, run:
 
   `snakemake --cores all`
+
+## List of clair3 models
+
+  - hifi
+  
+  - hifi_revio
+
+  - hifi_sequel2
+
+  - ilmn
+
+  - ont
+
+  - ont_guppy5
+
+  - r1041_e82_400bps_hac_v410
+
+  - r1041_e82_400bps_hac_v500
+
+  - r1041_e82_400bps_hac_v520_with_mv
+
+  - r1041_e82_400bps_hac_with_mv
+
+  - r1041_e82_400bps_sup_v410
+
+  - r1041_e82_400bps_sup_v430_bacteria_finetuned
+
+  - r1041_e82_400bps_sup_v500
+
+  - r1041_e82_400bps_sup_v520_with_mv
+
+  - r1041_e82_400bps_sup_with_mv
+
+  - r941_prom_hac_g360+g422
+
+  - r941_prom_sup_g5014
