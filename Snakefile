@@ -27,7 +27,7 @@ with open(SAMPLES_FILE) as f:
 
 rule all:
     input:
-        expand(f"{OUTDIR}/{{sample}}.mosdepth.summary.txt", sample=SAMPLES)
+        expand(f"{OUTDIR}/{{sample}}.sniffles_sv.vcf", sample=SAMPLES)
 
 rule faidx:
     input:
@@ -83,4 +83,20 @@ rule mosdepth:
     shell:
         """
             mosdepth -t {threads} {OUTDIR}/{wildcards.sample} {input.bam_file}
+        """
+
+rule sniffles:
+    input:
+        bam_file = f"{OUTDIR}/{{sample}}.bam",
+        bai_file = f"{OUTDIR}/{{sample}}.bam.bai"
+    output:
+        f"{OUTDIR}/{{sample}}.sniffles_sv.vcf"
+    threads:
+        THREADS
+    shell:
+        """
+        sniffles \
+          --input {input.bam_file} \
+          --vcf {output} \
+          --threads {threads}
         """
