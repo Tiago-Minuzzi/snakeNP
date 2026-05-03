@@ -12,7 +12,7 @@ Edit the `config.yml` and add the FASTQ file samples prefix in the file `samples
 
   `snakemake --cores all`
 
-Make sure you have downloaded a [human reference genome](https://ont-open-data.s3.amazonaws.com/references/human/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz).
+Make sure you have downloaded a [human reference genome](https://ont-open-data.s3.amazonaws.com/references/human/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz). On the `config.yml` file, use the absolute path for the reference genome.
 
 ## List of clair3 models
 
