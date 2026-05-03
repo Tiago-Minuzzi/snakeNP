@@ -4,6 +4,8 @@ fastq_dir: "testing_data/"
 
 output_dir: "snakeNP_OUT"
 
-reference: "/home/tiago/zetc/coding_lab/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
+# Download reference:
+# https://ont-open-data.s3.amazonaws.com/references/human/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz
+reference: "GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz"
 
 threads: 8
