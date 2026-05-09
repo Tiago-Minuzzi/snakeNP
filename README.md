@@ -8,11 +8,29 @@ The pipeline uses minimap2 for read mapping, clair3 and sniffles for variant cal
 
 ## Usage
 
+## Install snakemake
+
+First, you need to install snakemake on your system.
+
+  `pip install snakemake`
+
 Edit the `config.yml` and add the FASTQ file samples prefix in the file `samples.txt`. Then, on the pipeline directory, run:
 
   `snakemake --cores all`
 
 Make sure you have downloaded a [human reference genome](https://ont-open-data.s3.amazonaws.com/references/human/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.gz). On the `config.yml` file, use the absolute path for the reference genome.
+
+### Use built-in conda environment
+
+Having snakemake installed, you can use the conda environment configured in `envs/tools.yml` as follows:
+
+  `snakemake --cores all --use-conda `
+
+### Custom config file
+
+You can use a custom configuration YAML file running:
+
+  `snakemake --cores all --configfile my_custom_config.yml`
 
 ## List of clair3 models
 

@@ -8,6 +8,8 @@ OUTDIR = config["output_dir"]
 REFERENCE = config["reference"]
 THREADS = config.get("threads", 8)
 
+CONDA_ENV = "envs/tools.yml"
+
 CLAIR3_MODEL = "/opt/models/r1041_e82_400bps_sup_v500"
 
 FASTQ_EXTS = [".fastq.gz", ".fq.gz", ".fastq", ".fq"]
@@ -37,6 +39,8 @@ rule faidx:
     output:
         REFERENCE + ".fai",
         REFERENCE + ".gzi"
+    conda:
+        CONDA_ENV
     log:
         "logs/faidx.log"
     shell:
@@ -51,6 +55,8 @@ rule mapping:
         FQ = resolve_fastq
     output:
         B1 = f"{OUTDIR}/{{sample}}.bam"
+    conda:
+        CONDA_ENV
     log:
         "logs/{sample}.mapping.log"
     benchmark:
@@ -65,6 +71,8 @@ rule bam_indexing:
        bam = f"{OUTDIR}/{{sample}}.bam"
     output:
        bai = f"{OUTDIR}/{{sample}}.bam.bai"
+    conda:
+        CONDA_ENV
     log:
         "logs/{sample}.indexing.log"
     shell:
@@ -80,6 +88,8 @@ rule mosdepth:
         f"{OUTDIR}/{{sample}}.mosdepth.summary.txt"
     log:
         "logs/{sample}.mosdepth.log"
+    conda:
+        CONDA_ENV
     threads:
         THREADS
     shell:
@@ -95,6 +105,8 @@ rule sniffles:
         f"{OUTDIR}/{{sample}}.sniffles_sv.vcf"
     threads:
         THREADS
+    conda:
+        CONDA_ENV
     shell:
         """
         sniffles \
@@ -119,14 +131,11 @@ rule clair3:
 
     threads:
         THREADS
-    # container:
-    #     "docker://hkubal/clair3:latest"
     shell:
         r"""
         BAM=$(realpath {input.bam_file})
         BAI=$(realpath {input.bai_file})
         REF=$(realpath {input.ref})
-        OUTDIR=$(realpath {OUTDIR})
 
         docker run --rm \
         -u $(id -u):$(id -g) \
